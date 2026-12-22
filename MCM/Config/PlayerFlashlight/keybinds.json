@@ -1,0 +1,50 @@
+{
+  "modName": "PlayerFlashlight",
+  "keybinds": [
+    {
+      "id": "PF_Compare",
+      "desc": "临时对比原灯",
+      "action": {
+        "type": "CallGlobalFunction",
+        "script": "PFControls",
+        "function": "Compare"
+      }
+    },
+    {
+      "id": "PF_Dim",
+      "desc": "降低亮度",
+      "action": {
+        "type": "CallGlobalFunction",
+        "script": "PFControls",
+        "function": "Dim"
+      }
+    },
+    {
+      "id": "PF_Bright",
+      "desc": "提高亮度",
+      "action": {
+        "type": "CallGlobalFunction",
+        "script": "PFControls",
+        "function": "Bright"
+      }
+    },
+    {
+      "id": "PF_Bounce",
+      "desc": "切换反弹光",
+      "action": {
+        "type": "CallGlobalFunction",
+        "script": "PFControls",
+        "function": "Bounce"
+      }
+    },
+    {
+      "id": "PF_Status",
+      "desc": "查看当前状态",
+      "action": {
+        "type": "CallGlobalFunction",
+        "script": "PFControls",
+        "function": "Status"
+      }
+    }
+  ]
+}

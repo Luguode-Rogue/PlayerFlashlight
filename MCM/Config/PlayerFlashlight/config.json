@@ -1,0 +1,1712 @@
+{
+  "modName": "PlayerFlashlight",
+  "displayName": "玩家手电优化",
+  "minMcmVersion": 2,
+  "pages": [
+    {
+      "pageDisplayName": "基础设置",
+      "content": [
+        {
+          "id": "bEnabled:Main",
+          "type": "switcher",
+          "text": "启用玩家手电优化",
+          "help": "关闭后恢复装备原灯，保留个人设置。只作用于玩家。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          }
+        },
+        {
+          "id": "bExtend:Main",
+          "type": "switcher",
+          "text": "延长照射距离",
+          "help": "开启时只延长短灯。关闭后恢复装备原射程。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 1
+        },
+        {
+          "id": "iDistance:Main",
+          "type": "slider",
+          "text": "照射距离下限（米）",
+          "help": "原灯更远时保留原距离。这不是光圈大小。只延长距离也可能使中远处变亮。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 5,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 1
+        },
+        {
+          "type": "section",
+          "text": "退出暂停菜单后应用"
+        },
+        {
+          "type": "button",
+          "text": "查看当前手电状态",
+          "help": "显示最近识别的玩家灯、有效射程、亮度和落点。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "Status"
+          }
+        },
+        {
+          "type": "button",
+          "text": "临时对比原灯",
+          "help": "退出菜单后对照原灯。再次按快捷键或重新打开暂停菜单恢复。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "Compare"
+          }
+        },
+        {
+          "type": "button",
+          "text": "恢复本页默认",
+          "help": "连续点击两次确认。保留个人快照和按键。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "Page1"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "高级 · 快速调整",
+      "content": [
+        {
+          "id": "bAdvanced:Main",
+          "type": "switcher",
+          "text": "启用高级调整",
+          "help": "启用后可在「全套预设」中选择照明方案。个人档和新预设都支持微调。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 2
+        },
+        {
+          "type": "section",
+          "text": "个人与全套 · 过亮先调这里"
+        },
+        {
+          "id": "bBrightness:Main",
+          "type": "switcher",
+          "text": "调整直射亮度",
+          "help": "关闭时保留当前灯具的原始亮度倍率。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 3
+        },
+        {
+          "id": "iBrightness:Main",
+          "type": "slider",
+          "text": "直射亮度（%）",
+          "help": "相对装备原灯。100% 保留原亮度。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 150,
+            "step": 1
+          },
+          "groupCondition": 3
+        },
+        {
+          "id": "bNear:Main",
+          "type": "switcher",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "text": "靠近墙面自动调暗",
+          "help": "用灯到瞄准方向首个表面的距离控制整盏灯。",
+          "groupControl": 4
+        },
+        {
+          "id": "iRetain:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 10,
+            "max": 100,
+            "step": 5
+          },
+          "text": "贴墙保留亮度（%）",
+          "help": "相对调整后的亮度。越小越暗。",
+          "groupCondition": 4
+        },
+        {
+          "id": "iNear:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 5,
+            "max": 80,
+            "step": 5
+          },
+          "text": "开始压光距离（分米）",
+          "help": "30 分米等于 3 米。退出范围后平滑恢复。",
+          "groupCondition": 4
+        },
+        {
+          "type": "section",
+          "text": "个人与全套 · 远处太暗先调起点"
+        },
+        {
+          "id": "bCurve:Main",
+          "type": "switcher",
+          "text": "自定义远近明暗",
+          "help": "开启后先保持均匀亮度，再从设定的位置开始变暗。关闭使用原灯衰减。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 5
+        },
+        {
+          "id": "iStart:Main",
+          "type": "slider",
+          "text": "开始变暗的位置（射程 %）",
+          "help": "按实际照射距离计算。79% 对应旧版约 78.8% 的均匀区。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 95,
+            "step": 1
+          },
+          "groupCondition": 5
+        },
+        {
+          "id": "iSpeed:Main",
+          "type": "slider",
+          "text": "远处变暗速度（%）",
+          "help": "数值越高，进入衰减区后变暗越快。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 50,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 5
+        },
+        {
+          "type": "button",
+          "text": "恢复本页默认",
+          "help": "连续点击两次确认。保留个人快照和按键。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "Page2"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "全套预设",
+      "content": [
+        {
+          "type": "button",
+          "text": "查看当前方案、锁定与未保存调整",
+          "help": "请在「高级 · 快速调整」启用高级调整。切换前若提示未保存，返回取消，或另存，5 秒内重复选择将放弃微调。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp20"
+          }
+        },
+        {
+          "type": "button",
+          "text": "切回个人设置",
+          "help": "恢复试用前的个人参数。按键、调试和总开关保留。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp0"
+          }
+        },
+        {
+          "type": "button",
+          "text": "放弃微调并还原当前方案",
+          "help": "有未保存的调整时，5 秒内连续点击两次确认。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp22"
+          }
+        },
+        {
+          "type": "section",
+          "text": "射程下限 · 亮度 · 光斑半径"
+        },
+        {
+          "type": "section",
+          "text": "日常"
+        },
+        {
+          "type": "button",
+          "text": "自然均衡   80 米 · 27% · 85%",
+          "help": "看清路面，远处逐渐变暗。射程下限 80 米，亮度 27%，光斑半径 85%，柔边 130%。近墙 3 米内压光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp1"
+          }
+        },
+        {
+          "type": "button",
+          "text": "柔光漫游   60 米 · 21% · 110%",
+          "help": "低亮宽光，适合长时间探索。射程下限 60 米，亮度 21%，光斑半径 110%，柔边 165%。近墙 4 米内压光。反弹 4%，增加动态光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp2"
+          }
+        },
+        {
+          "type": "button",
+          "text": "均匀远射   100 米 · 30% · 75%",
+          "help": "中远距离保持亮度。射程下限 100 米，亮度 30%，光斑半径 75%，柔边 125%。近墙 3 米内压光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp3"
+          }
+        },
+        {
+          "type": "section",
+          "text": "室内"
+        },
+        {
+          "type": "button",
+          "text": "广角搜屋   35 米 · 19% · 135%",
+          "help": "兼顾门框两侧和墙角。射程下限 35 米，亮度 19%，光斑半径 135%，柔边 155%。近墙 3 米内压光。反弹 6%，增加动态光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp4"
+          }
+        },
+        {
+          "type": "button",
+          "text": "贴墙检修   20 米 · 16% · 90%",
+          "help": "降低白墙和金属表面的反光。射程下限 20 米，亮度 16%，光斑半径 90%，柔边 175%。近墙 2 米内压光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp5"
+          }
+        },
+        {
+          "type": "button",
+          "text": "地堡探索   65 米 · 23% · 65%",
+          "help": "穿过走廊，保留近处细节。射程下限 65 米，亮度 23%，光斑半径 65%，柔边 135%。近墙 4 米内压光。反弹 3%，增加动态光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp6"
+          }
+        },
+        {
+          "type": "section",
+          "text": "户外"
+        },
+        {
+          "type": "button",
+          "text": "荒野搜索   120 米 · 30% · 95%",
+          "help": "横扫山坡与树丛。射程下限 120 米，亮度 30%，光斑半径 95%，柔边 130%。近墙 4 米内压光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp7"
+          }
+        },
+        {
+          "type": "button",
+          "text": "极远聚光   200 米 · 34% · 25%",
+          "help": "窄光远射，辨认远处铁塔。射程下限 200 米，亮度 34%，光斑半径 25%，柔边 150%。近墙 3 米内压光。平行跟随。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp8"
+          }
+        },
+        {
+          "type": "button",
+          "text": "林间寻路   75 米 · 24% · 120%",
+          "help": "照顾脚下和低矮树枝。射程下限 75 米，亮度 24%，光斑半径 120%，柔边 160%。近墙 5 米内压光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp9"
+          }
+        },
+        {
+          "type": "section",
+          "text": "战斗"
+        },
+        {
+          "type": "button",
+          "text": "过肩瞄准   100 米 · 28% · 55%",
+          "help": "自动校准近距离视差。射程下限 100 米，亮度 28%，光斑半径 55%，柔边 135%。近墙 3 米内压光。准星校准，增加碰撞查询。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp10"
+          }
+        },
+        {
+          "type": "button",
+          "text": "快速突入   45 米 · 24% · 105%",
+          "help": "转身即时跟随。射程下限 45 米，亮度 24%，光斑半径 105%，柔边 145%。近墙 3 米内压光。平行跟随。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp11"
+          }
+        },
+        {
+          "type": "button",
+          "text": "远距警戒   155 米 · 31% · 40%",
+          "help": "平稳观察远方。射程下限 155 米，亮度 31%，光斑半径 40%，柔边 130%。近墙 4 米内压光。准星校准，增加碰撞查询。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp12"
+          }
+        },
+        {
+          "type": "section",
+          "text": "风格与性能"
+        },
+        {
+          "type": "button",
+          "text": "暗夜求生   40 米 · 14% · 60%",
+          "help": "压低亮度，保留暗区。射程下限 40 米，亮度 14%，光斑半径 60%，柔边 180%。近墙 3 米内压光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp13"
+          }
+        },
+        {
+          "type": "button",
+          "text": "暖色旧灯   50 米 · 23% · 90%",
+          "help": "偏暖，保留 RGB 100/85/65%。射程下限 50 米，亮度 23%，光斑半径 90%，柔边 145%。近墙 3 米内压光。反弹 5%，增加动态光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp14"
+          }
+        },
+        {
+          "type": "button",
+          "text": "冷白探照   135 米 · 32% · 50%",
+          "help": "偏冷，保留 RGB 80/90/100%。射程下限 135 米，亮度 32%，光斑半径 50%，柔边 135%。近墙 4 米内压光。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp15"
+          }
+        },
+        {
+          "type": "button",
+          "text": "轻量照明   70 米 · 21% · 85%",
+          "help": "继承阴影与朝向，关闭近墙检测和反弹。射程下限 70 米，亮度 21%，光斑半径 85%，柔边 120%。锁定项优先。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp16"
+          }
+        },
+        {
+          "type": "section",
+          "text": "旧版固定档 · 保留原有行为"
+        },
+        {
+          "type": "button",
+          "text": "均匀远射（旧版）",
+          "help": "保留 1.4.3 的固定参数和限制。分类锁仅适用于全套及自定义预设。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp25"
+          }
+        },
+        {
+          "type": "button",
+          "text": "户外搜索（旧版）",
+          "help": "保留 1.4.3 的固定参数和限制。分类锁仅适用于全套及自定义预设。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp26"
+          }
+        },
+        {
+          "type": "button",
+          "text": "室内柔光（旧版）",
+          "help": "保留 1.4.3 的固定参数和限制。分类锁仅适用于全套及自定义预设。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp27"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "自定义与锁定",
+      "content": [
+        {
+          "id": "iSlot:Library",
+          "type": "dropdown",
+          "text": "选择自定义槽位",
+          "help": "选好编号后点击查看、载入或另存。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "options": [
+              "自定义 1",
+              "自定义 2",
+              "自定义 3",
+              "自定义 4",
+              "自定义 5",
+              "自定义 6",
+              "自定义 7",
+              "自定义 8"
+            ]
+          }
+        },
+        {
+          "type": "button",
+          "text": "查看槽位来源与参数",
+          "help": "显示所选槽位保存的射程、亮度和光圈。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp21"
+          }
+        },
+        {
+          "type": "button",
+          "text": "载入所选方案",
+          "help": "已锁定的类别仍使用个人参数。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp17"
+          }
+        },
+        {
+          "type": "button",
+          "text": "另存到所选槽位 / 更新",
+          "help": "保存当前生效参数，包括锁定值。载入后选择另一空位可复制。覆盖需 5 秒内点击两次。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp18"
+          }
+        },
+        {
+          "type": "button",
+          "text": "删除所选方案",
+          "help": "先切换到其他档位，5 秒内点击两次确认删除。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp19"
+          }
+        },
+        {
+          "type": "section",
+          "text": "个人偏好 · 点击切换锁定"
+        },
+        {
+          "type": "button",
+          "text": "查看已锁类别与个人参数",
+          "help": "锁定时保留个人值。要修改这些值请先切回个人设置，未解锁时对应页的调整不生效。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp23"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 射程",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。包含各类灯具对应数值。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp30"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 亮度",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。包含各类灯具对应数值。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp31"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 光圈与柔边",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp32"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 近墙保护",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp33"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 距离衰减",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp34"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 方向",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp35"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 颜色",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp36"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 阴影",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp37"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 反弹光",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp38"
+          }
+        },
+        {
+          "type": "button",
+          "text": "锁定 / 解锁 · 灯具分类",
+          "help": "锁定后切换方案仍沿用个人设置，再次点击解除。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ProfileOp39"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "高级 · 方向修正",
+      "content": [
+        {
+          "id": "bAlign:Main",
+          "type": "switcher",
+          "text": "启用方向修正",
+          "help": "先在快速调整中启用高级调整。全套预设可切换方向，锁定方向后沿用个人值。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 19
+        },
+        {
+          "id": "iAlign:Main",
+          "type": "dropdown",
+          "text": "对齐方式",
+          "help": "准星模式让灯光指向镜头中心的碰撞点。枪线模式直接读取游戏瞄准点，需第三人称拔枪。无需其他插件。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "options": [
+              "继承原灯",
+              "平行跟随摄像机",
+              "准星落点",
+              "跟随枪线（游戏瞄准点）"
+            ]
+          },
+          "groupCondition": 19
+        },
+        {
+          "id": "bAlignThird:Main",
+          "type": "switcher",
+          "text": "第三人称",
+          "help": "修正过肩视角的灯光偏移。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupCondition": 19
+        },
+        {
+          "id": "bAlignFirst:Main",
+          "type": "switcher",
+          "text": "第一人称",
+          "help": "用于摄像机和准星模式。枪线仅用于第三人称。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupCondition": 19
+        },
+        {
+          "id": "iAlignYaw:Main",
+          "type": "slider",
+          "text": "水平微调（每格 0.1°）",
+          "help": "正值向右，负值向左。偏右先试 -20。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": -150,
+            "max": 150,
+            "step": 1
+          },
+          "groupCondition": 19
+        },
+        {
+          "id": "iAlignPitch:Main",
+          "type": "slider",
+          "text": "垂直微调（每格 0.1°）",
+          "help": "正值向上，负值向下。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": -150,
+            "max": 150,
+            "step": 1
+          },
+          "groupCondition": 19
+        },
+        {
+          "id": "iAlignMs:Main",
+          "type": "slider",
+          "text": "跟随平滑时间（毫秒）",
+          "help": "转身时感觉拖慢可减小，设为 0 即时跟随。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 300,
+            "step": 1
+          },
+          "groupCondition": 19
+        },
+        {
+          "type": "section",
+          "text": "准星落点 · 视差校准"
+        },
+        {
+          "id": "bAlignAuto:Main",
+          "type": "switcher",
+          "text": "自动距离校准",
+          "help": "沿镜头中心检测表面，无命中时按灯具射程汇聚。关闭后使用下方固定距离。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupCondition": 19
+        },
+        {
+          "id": "iAlignMeters:Main",
+          "type": "slider",
+          "text": "固定汇聚距离（米）",
+          "help": "仅在关闭自动校准后使用。不会改变手电射程。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 200,
+            "step": 1
+          },
+          "groupCondition": 19
+        },
+        {
+          "type": "section",
+          "text": "适用灯具"
+        },
+        {
+          "id": "bAlignPip:Main",
+          "type": "switcher",
+          "text": "哔哔小子",
+          "help": "只影响该类已启用的玩家聚光灯。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupCondition": 19
+        },
+        {
+          "id": "bAlignArmor:Main",
+          "type": "switcher",
+          "text": "动力甲",
+          "help": "只影响该类已启用的玩家聚光灯。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupCondition": 19
+        },
+        {
+          "id": "bAlignHead:Main",
+          "type": "switcher",
+          "text": "普通头灯",
+          "help": "只影响该类已启用的玩家聚光灯。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupCondition": 19
+        },
+        {
+          "id": "bAlignGun:Main",
+          "type": "switcher",
+          "text": "枪械战术灯",
+          "help": "只影响该类已启用的玩家聚光灯。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupCondition": 19
+        },
+        {
+          "type": "section",
+          "text": "诊断与重置"
+        },
+        {
+          "id": "bAlignDebug:Main",
+          "type": "switcher",
+          "text": "显示方向调试",
+          "help": "每秒显示一次原灯到修正方向的角度和目标距离，并写入日志。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupCondition": 19
+        },
+        {
+          "type": "button",
+          "text": "恢复本页默认",
+          "help": "连续点击两次确认。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ResetAim"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "高级 · 光斑与颜色",
+      "content": [
+        {
+          "type": "section",
+          "text": "个人与全套 · 光圈大小与边缘"
+        },
+        {
+          "id": "bCone:Main",
+          "type": "switcher",
+          "text": "调整光斑大小",
+          "help": "只对圆锥灯有效。关掉恢复装备的光束角。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 6
+        },
+        {
+          "id": "iSize:Main",
+          "type": "slider",
+          "text": "光斑半径（原灯 %）",
+          "help": "同距离下 50% 表示圆形光斑直径减半。与照射距离无关。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 25,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 6
+        },
+        {
+          "id": "bSoft:Main",
+          "type": "switcher",
+          "text": "调整边缘柔和度",
+          "help": "只调整光圈内部的明暗过渡，不更换投影图案。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 7
+        },
+        {
+          "id": "iSoft:Main",
+          "type": "slider",
+          "text": "边缘柔和度（%）",
+          "help": "越高越早向边缘变暗。纹理本身的边缘仍保留。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 25,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 7
+        },
+        {
+          "type": "section",
+          "text": "个人与全套 · 灯色"
+        },
+        {
+          "id": "bTint:Main",
+          "type": "switcher",
+          "text": "自定义灯色",
+          "help": "按原灯颜色调节。白灯偏暖可设为红100、绿92、蓝80。全部为零会使灯光变黑。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 8
+        },
+        {
+          "id": "iRed:Main",
+          "type": "slider",
+          "text": "红色保留量（%）",
+          "help": "相对原灯红色分量。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 100,
+            "step": 1
+          },
+          "groupCondition": 8
+        },
+        {
+          "id": "iGreen:Main",
+          "type": "slider",
+          "text": "绿色保留量（%）",
+          "help": "相对原灯绿色分量。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 100,
+            "step": 1
+          },
+          "groupCondition": 8
+        },
+        {
+          "id": "iBlue:Main",
+          "type": "slider",
+          "text": "蓝色保留量（%）",
+          "help": "相对原灯蓝色分量。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 100,
+            "step": 1
+          },
+          "groupCondition": 8
+        },
+        {
+          "type": "button",
+          "text": "恢复本页默认",
+          "help": "连续点击两次确认。保留个人快照和按键。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "Page3"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "高级 · 阴影设置",
+      "content": [
+        {
+          "type": "section",
+          "text": "启用高级调整后，所有照明预设均可用"
+        },
+        {
+          "id": "iShadow:Main",
+          "type": "dropdown",
+          "text": "阴影模式",
+          "help": "默认沿用装备。柔化模式用多束投影模拟半影，可能降低帧率。仅作用于玩家圆锥灯。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "options": [
+              "继承原灯",
+              "开启阴影",
+              "柔化阴影（实验）",
+              "关闭阴影"
+            ]
+          }
+        },
+        {
+          "id": "iSoftShadow:Main",
+          "type": "slider",
+          "text": "阴影柔和度（%）",
+          "help": "仅柔化模式。调高可减轻中间的硬边，过高可能出现重影。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 100,
+            "step": 5
+          }
+        },
+        {
+          "id": "iDepth:Main",
+          "type": "slider",
+          "text": "阴影深度（%）",
+          "help": "开启或柔化模式下，数值越低暗部越亮。低于 100% 会有部分光线穿过遮挡。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 100,
+            "step": 5
+          }
+        },
+        {
+          "id": "iWidth:Main",
+          "type": "slider",
+          "text": "光源宽度（厘米）",
+          "help": "仅柔化模式。增加左右采样间距可扩大半影，先试 4–8 厘米。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 30,
+            "step": 1
+          }
+        },
+        {
+          "type": "section",
+          "text": "按瞄准落点淡出 · 开启或柔化模式"
+        },
+        {
+          "id": "bLimitShadow:Main",
+          "type": "switcher",
+          "text": "远处淡出阴影",
+          "help": "按瞄准方向首个落点的距离控制整束光。无落点或超距时不投影，可能透墙。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 30
+        },
+        {
+          "id": "iShadowDistance:Main",
+          "type": "slider",
+          "text": "阴影淡出终点（米）",
+          "help": "在最后 20% 距离渐隐。不会改变手电射程。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 5,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 30
+        },
+        {
+          "type": "section",
+          "text": "微调 · 仅用于阴影错位或闪烁"
+        },
+        {
+          "id": "bBias:Main",
+          "type": "switcher",
+          "text": "手动调整阴影偏移",
+          "help": "保持关闭以沿用灯具偏移。偏移太大会造成阴影悬空。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 31
+        },
+        {
+          "id": "iBias:Main",
+          "type": "slider",
+          "text": "阴影偏移（千分之一）",
+          "help": "50 表示 0.05。只改变深度偏移，不会模糊阴影。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 31
+        },
+        {
+          "type": "button",
+          "text": "恢复本页默认",
+          "help": "连续点击两次确认。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "ResetShadows"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "高级 · 反弹光",
+      "content": [
+        {
+          "type": "section",
+          "text": "个人与全套 · 减轻光圈内外明暗突变"
+        },
+        {
+          "id": "bBounce:Main",
+          "type": "switcher",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "text": "启用动态反弹光（实验）",
+          "help": "需要支持阴影的光源。会增加渲染开销，可能影响潜行。",
+          "groupControl": 9
+        },
+        {
+          "id": "iBounce:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 25,
+            "step": 1
+          },
+          "text": "反弹强度（%）",
+          "help": "相对当前直射亮度。",
+          "groupCondition": 9
+        },
+        {
+          "id": "iSpread:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 5,
+            "max": 80,
+            "step": 5
+          },
+          "text": "扩散半径（分米）",
+          "help": "30 分米等于 3 米。",
+          "groupCondition": 9
+        },
+        {
+          "id": "iReach:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 3,
+            "max": 40,
+            "step": 1
+          },
+          "text": "反弹最远距离（米）",
+          "help": "后半段平滑减弱，不限制直射。",
+          "groupCondition": 9
+        },
+        {
+          "id": "iSmooth:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 300,
+            "step": 20
+          },
+          "text": "跟随平滑（毫秒）",
+          "help": "较低更跟手，较高更稳定。",
+          "groupCondition": 9
+        },
+        {
+          "type": "section",
+          "text": "个人设置与室内柔光 · 允许反弹"
+        },
+        {
+          "id": "bReflectGun:Main",
+          "type": "switcher",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "text": "战术枪灯",
+          "help": "关闭仅排除此类灯的反弹。"
+        },
+        {
+          "id": "bReflectArmor:Main",
+          "type": "switcher",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "text": "动力甲",
+          "help": "关闭仅排除此类灯的反弹。"
+        },
+        {
+          "id": "bReflectPip:Main",
+          "type": "switcher",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "text": "哔哔小子",
+          "help": "关闭仅排除此类灯的反弹。"
+        },
+        {
+          "id": "bReflectHead:Main",
+          "type": "switcher",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "text": "普通头灯",
+          "help": "关闭仅排除此类灯的反弹。"
+        },
+        {
+          "type": "section",
+          "text": "性能 · 近墙与反弹共用"
+        },
+        {
+          "id": "iRate:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 10,
+            "max": 60,
+            "step": 5
+          },
+          "text": "落点更新频率（次/秒）",
+          "help": "降低可减少物理查询。"
+        },
+        {
+          "type": "button",
+          "text": "恢复本页默认",
+          "help": "连续点击两次确认。保留个人快照和按键。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "Page4"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "高级 · 灯具分类",
+      "content": [
+        {
+          "type": "section",
+          "text": "个人与全套 · 独立亮度需开启直射亮度"
+        },
+        {
+          "type": "section",
+          "text": "战术枪灯"
+        },
+        {
+          "id": "iGunMode:Main",
+          "type": "dropdown",
+          "text": "处理方式",
+          "help": "不处理时完全沿用装备原灯。独立设置可在个人或全套预设中覆盖通用数值。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "options": [
+              "跟随通用",
+              "不处理",
+              "独立设置"
+            ]
+          }
+        },
+        {
+          "id": "bGunBrightness:Main",
+          "type": "switcher",
+          "text": "单独设置亮度",
+          "help": "同时需要在亮度页开启自定义基础亮度。替换通用亮度，不重复相乘。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 10
+        },
+        {
+          "id": "iGunBrightness:Main",
+          "type": "slider",
+          "text": "本类直射亮度（%）",
+          "help": "相对该类灯具原始亮度。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 150,
+            "step": 1
+          },
+          "groupCondition": 10
+        },
+        {
+          "id": "bGunDistance:Main",
+          "type": "switcher",
+          "text": "单独设置射程",
+          "help": "同时需要在基础页开启延长照射距离。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 11
+        },
+        {
+          "id": "iGunDistance:Main",
+          "type": "slider",
+          "text": "本类照射距离下限（米）",
+          "help": "原灯更远时不缩短。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 5,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 11
+        },
+        {
+          "type": "section",
+          "text": "动力甲"
+        },
+        {
+          "id": "iArmorMode:Main",
+          "type": "dropdown",
+          "text": "处理方式",
+          "help": "不处理时完全沿用装备原灯。独立设置可在个人或全套预设中覆盖通用数值。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "options": [
+              "跟随通用",
+              "不处理",
+              "独立设置"
+            ]
+          }
+        },
+        {
+          "id": "bArmorBrightness:Main",
+          "type": "switcher",
+          "text": "单独设置亮度",
+          "help": "同时需要在亮度页开启自定义基础亮度。替换通用亮度，不重复相乘。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 12
+        },
+        {
+          "id": "iArmorBrightness:Main",
+          "type": "slider",
+          "text": "本类直射亮度（%）",
+          "help": "相对该类灯具原始亮度。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 150,
+            "step": 1
+          },
+          "groupCondition": 12
+        },
+        {
+          "id": "bArmorDistance:Main",
+          "type": "switcher",
+          "text": "单独设置射程",
+          "help": "同时需要在基础页开启延长照射距离。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 13
+        },
+        {
+          "id": "iArmorDistance:Main",
+          "type": "slider",
+          "text": "本类照射距离下限（米）",
+          "help": "原灯更远时不缩短。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 5,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 13
+        },
+        {
+          "type": "section",
+          "text": "哔哔小子"
+        },
+        {
+          "id": "iPipMode:Main",
+          "type": "dropdown",
+          "text": "处理方式",
+          "help": "不处理时完全沿用装备原灯。独立设置可在个人或全套预设中覆盖通用数值。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "options": [
+              "跟随通用",
+              "不处理",
+              "独立设置"
+            ]
+          }
+        },
+        {
+          "id": "bPipBrightness:Main",
+          "type": "switcher",
+          "text": "单独设置亮度",
+          "help": "同时需要在亮度页开启自定义基础亮度。替换通用亮度，不重复相乘。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 14
+        },
+        {
+          "id": "iPipBrightness:Main",
+          "type": "slider",
+          "text": "本类直射亮度（%）",
+          "help": "相对该类灯具原始亮度。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 150,
+            "step": 1
+          },
+          "groupCondition": 14
+        },
+        {
+          "id": "bPipDistance:Main",
+          "type": "switcher",
+          "text": "单独设置射程",
+          "help": "同时需要在基础页开启延长照射距离。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 15
+        },
+        {
+          "id": "iPipDistance:Main",
+          "type": "slider",
+          "text": "本类照射距离下限（米）",
+          "help": "原灯更远时不缩短。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 5,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 15
+        },
+        {
+          "type": "section",
+          "text": "普通头灯"
+        },
+        {
+          "id": "iHeadMode:Main",
+          "type": "dropdown",
+          "text": "处理方式",
+          "help": "不处理时完全沿用装备原灯。独立设置可在个人或全套预设中覆盖通用数值。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "options": [
+              "跟随通用",
+              "不处理",
+              "独立设置"
+            ]
+          }
+        },
+        {
+          "id": "bHeadBrightness:Main",
+          "type": "switcher",
+          "text": "单独设置亮度",
+          "help": "同时需要在亮度页开启自定义基础亮度。替换通用亮度，不重复相乘。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 16
+        },
+        {
+          "id": "iHeadBrightness:Main",
+          "type": "slider",
+          "text": "本类直射亮度（%）",
+          "help": "相对该类灯具原始亮度。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 150,
+            "step": 1
+          },
+          "groupCondition": 16
+        },
+        {
+          "id": "bHeadDistance:Main",
+          "type": "switcher",
+          "text": "单独设置射程",
+          "help": "同时需要在基础页开启延长照射距离。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "groupControl": 17
+        },
+        {
+          "id": "iHeadDistance:Main",
+          "type": "slider",
+          "text": "本类照射距离下限（米）",
+          "help": "原灯更远时不缩短。",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 5,
+            "max": 200,
+            "step": 5
+          },
+          "groupCondition": 17
+        },
+        {
+          "id": "bUnknown:Main",
+          "type": "switcher",
+          "text": "未分类玩家灯沿用通用值",
+          "help": "只处理已确认属于玩家的灯。有类别被排除时，无法辨别类别的灯也不修改。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          }
+        },
+        {
+          "type": "button",
+          "text": "恢复本页默认",
+          "help": "连续点击两次确认。保留个人快照和按键。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "Page5"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "高级 · 距离曲线",
+      "content": [
+        {
+          "type": "section",
+          "text": "个人与全套 · 单灯拟合，替代普通衰减"
+        },
+        {
+          "id": "bFit:Main",
+          "type": "switcher",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          },
+          "text": "按距离拟合亮度曲线",
+          "help": "用原灯参数近似目标，不能逐点精确命中。要求距离递增、亮度不升。末端为实际射程的零亮度。",
+          "groupControl": 18
+        },
+        {
+          "id": "iY1:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 100,
+            "step": 5
+          },
+          "text": "近处亮度（%）",
+          "help": "相对直射亮度，距离 0 米为 100%。",
+          "groupCondition": 18
+        },
+        {
+          "id": "iX1:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 199,
+            "step": 1
+          },
+          "text": "近处距离（米）",
+          "help": "超出实际射程的节点不参与拟合。",
+          "groupCondition": 18
+        },
+        {
+          "id": "iY2:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 100,
+            "step": 5
+          },
+          "text": "中近处亮度（%）",
+          "help": "相对直射亮度，距离 0 米为 100%。",
+          "groupCondition": 18
+        },
+        {
+          "id": "iX2:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 199,
+            "step": 1
+          },
+          "text": "中近处距离（米）",
+          "help": "超出实际射程的节点不参与拟合。",
+          "groupCondition": 18
+        },
+        {
+          "id": "iY3:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 100,
+            "step": 5
+          },
+          "text": "中远处亮度（%）",
+          "help": "相对直射亮度，距离 0 米为 100%。",
+          "groupCondition": 18
+        },
+        {
+          "id": "iX3:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 199,
+            "step": 1
+          },
+          "text": "中远处距离（米）",
+          "help": "超出实际射程的节点不参与拟合。",
+          "groupCondition": 18
+        },
+        {
+          "id": "iY4:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 0,
+            "max": 100,
+            "step": 5
+          },
+          "text": "远处亮度（%）",
+          "help": "相对直射亮度，距离 0 米为 100%。",
+          "groupCondition": 18
+        },
+        {
+          "id": "iX4:Main",
+          "type": "slider",
+          "valueOptions": {
+            "sourceType": "ModSettingInt",
+            "min": 1,
+            "max": 199,
+            "step": 1
+          },
+          "text": "远处距离（米）",
+          "help": "超出实际射程的节点不参与拟合。",
+          "groupCondition": 18
+        },
+        {
+          "type": "button",
+          "text": "恢复本页默认",
+          "help": "连续点击两次确认。保留个人快照和按键。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "Page6"
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "高级 · 快捷键",
+      "content": [
+        {
+          "type": "hotkey",
+          "id": "PF_Compare",
+          "text": "临时对比原灯",
+          "help": "再次按键或重新打开暂停菜单恢复。",
+          "valueOptions": {
+            "allowModifierKeys": true
+          }
+        },
+        {
+          "type": "hotkey",
+          "id": "PF_Dim",
+          "text": "降低亮度",
+          "help": "个人及全套模式每次减 5 个百分点，优先调整当前独立灯具。",
+          "valueOptions": {
+            "allowModifierKeys": true
+          }
+        },
+        {
+          "type": "hotkey",
+          "id": "PF_Bright",
+          "text": "提高亮度",
+          "help": "个人及全套模式每次加 5 个百分点，优先调整当前独立灯具。",
+          "valueOptions": {
+            "allowModifierKeys": true
+          }
+        },
+        {
+          "type": "hotkey",
+          "id": "PF_Bounce",
+          "text": "切换反弹光",
+          "help": "适用于高级个人模式和全套预设，锁定反弹光时不可切换。",
+          "valueOptions": {
+            "allowModifierKeys": true
+          }
+        },
+        {
+          "type": "hotkey",
+          "id": "PF_Status",
+          "text": "查看当前状态",
+          "help": "在游戏中查看手电最近一次状态。",
+          "valueOptions": {
+            "allowModifierKeys": true
+          }
+        }
+      ]
+    },
+    {
+      "pageDisplayName": "高级 · 配置与维护",
+      "content": [
+        {
+          "type": "button",
+          "text": "保存当前照明快照",
+          "help": "双击保存当前生效参数，独立于 8 个自定义槽位。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "SaveProfile"
+          }
+        },
+        {
+          "type": "button",
+          "text": "载入个人快照",
+          "help": "请先切回个人设置。双击以快照替换当前个人参数。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "LoadProfile"
+          }
+        },
+        {
+          "type": "button",
+          "text": "恢复全部默认",
+          "help": "连续点击两次确认。保留快照和快捷键。",
+          "action": {
+            "type": "CallGlobalFunction",
+            "script": "PFControls",
+            "function": "Defaults"
+          }
+        },
+        {
+          "id": "bLog:Main",
+          "type": "switcher",
+          "text": "记录调试信息",
+          "help": "记录灯名、识别类别与实际射程。关闭不影响错误记录。",
+          "valueOptions": {
+            "sourceType": "ModSettingBool"
+          }
+        }
+      ]
+    }
+  ]
+}
